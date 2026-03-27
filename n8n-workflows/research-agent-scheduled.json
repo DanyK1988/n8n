@@ -1,0 +1,80 @@
+{
+  "name": "MCP Research Agent - Scheduled",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "cronExpression",
+              "expression": "0 9 * * 1-5"
+            }
+          ]
+        }
+      },
+      "id": "schedule-trigger",
+      "name": "Daily 9AM Cron",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.1,
+      "position": [250, 300]
+    },
+    {
+      "parameters": {
+        "functionCode": "// Define your scheduled research topics\nconst topics = [\n  'Latest developments in AI and machine learning this week',\n  'Top technology news today',\n  'New open source AI projects trending on GitHub'\n];\n\n// Pick a random topic or rotate\nconst topic = topics[Math.floor(Math.random() * topics.length)];\n\nreturn [{ json: { query: topic } }];"
+      },
+      "id": "pick-topic",
+      "name": "Pick Research Topic",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 1,
+      "position": [470, 300]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://localhost:3200/research",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "query",
+              "value": "={{ $json.query }}"
+            }
+          ]
+        },
+        "options": {
+          "timeout": 120000
+        }
+      },
+      "id": "call-research",
+      "name": "Call Research API",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.1,
+      "position": [690, 300]
+    }
+  ],
+  "connections": {
+    "Daily 9AM Cron": {
+      "main": [
+        [{ "node": "Pick Research Topic", "type": "main", "index": 0 }]
+      ]
+    },
+    "Pick Research Topic": {
+      "main": [
+        [{ "node": "Call Research API", "type": "main", "index": 0 }]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "tags": ["mcp", "research", "scheduled"]
+}
